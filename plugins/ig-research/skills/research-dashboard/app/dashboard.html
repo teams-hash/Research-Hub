@@ -298,9 +298,8 @@
 
   <div class="shell">
   <nav class="side" role="tablist" aria-label="Dashboard sections" aria-orientation="vertical">
-    <button class="tab" role="tab" id="t-room" data-tab="room" aria-controls="p-room"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/></svg>Screening room</button>
+    <button class="tab" role="tab" id="t-room" data-tab="room" aria-controls="p-room"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/></svg>Screening room<span class="c" id="tc-videos">0</span></button>
     <button class="tab" role="tab" id="t-creators" data-tab="creators" aria-controls="p-creators"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M17 4a4 4 0 0 1 0 8M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>Creators<span class="c" id="tc-creators">0</span></button>
-    <button class="tab" role="tab" id="t-videos" data-tab="videos" aria-controls="p-videos"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Videos<span class="c" id="tc-videos">0</span></button>
     <button class="tab" role="tab" id="t-scripts" data-tab="scripts" aria-controls="p-scripts"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Scripts<span class="c" id="tc-scripts">0</span></button>
   </nav>
   <div class="main">
@@ -338,30 +337,6 @@
     <div class="kpi"><div class="n" id="k-saved">0</div><div class="t">Saved</div></div>
     <div class="kpi y go" data-go="scripts" title="Open Scripts"><div class="n" id="k-scripts">0</div><div class="t">Scripts written</div></div>
   </div>
-  </div>
-
-  <div class="tp" id="p-creators" role="tabpanel" aria-labelledby="t-creators" hidden>
-
-  <section>
-    <div class="sec-h"><h2>Creators</h2><span class="n" id="cr-n"></span>
-      <span class="r"><button class="btn" id="rescan"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>Scan again</button></span>
-    </div>
-    <div class="scroll" id="creators"></div>
-  </section>
-
-  <form class="add" id="addForm" autocomplete="off">
-    <div class="row">
-      <div><label for="net">Network</label><select id="net"><option>Instagram</option></select></div>
-      <div><label for="names">Names or links</label><input id="names" placeholder="@name, @name, @name"></div>
-      <div><button class="btn y" type="submit" id="addBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg>Add and scan</button></div>
-    </div>
-    <div class="note">Works for public business and creator accounts. Instagram shares nothing about personal ones. Claude scans logged out, from this chat.</div>
-    <div class="msg" id="addMsg"></div>
-  </form>
-  </div>
-
-  <div class="tp" id="p-videos" role="tabpanel" aria-labelledby="t-videos" hidden>
-
   <section>
     <div class="sec-h"><h2>Outlier shelf</h2><span class="n">Ranked by views ÷ what the creator usually gets with short ones</span></div>
     <div class="scroll" id="shelf"><div class="empty">Outliers land here as they're found.</div></div>
@@ -391,6 +366,26 @@
     </div>
     </div>
   </section>
+  </div>
+
+  <div class="tp" id="p-creators" role="tabpanel" aria-labelledby="t-creators" hidden>
+
+  <section>
+    <div class="sec-h"><h2>Creators</h2><span class="n" id="cr-n"></span>
+      <span class="r"><button class="btn" id="rescan"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>Scan again</button></span>
+    </div>
+    <div class="scroll" id="creators"></div>
+  </section>
+
+  <form class="add" id="addForm" autocomplete="off">
+    <div class="row">
+      <div><label for="net">Network</label><select id="net"><option>Instagram</option></select></div>
+      <div><label for="names">Names or links</label><input id="names" placeholder="@name, @name, @name"></div>
+      <div><button class="btn y" type="submit" id="addBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg>Add and scan</button></div>
+    </div>
+    <div class="note">Works for public business and creator accounts. Instagram shares nothing about personal ones. Claude scans logged out, from this chat.</div>
+    <div class="msg" id="addMsg"></div>
+  </form>
   </div>
 
   <div class="tp" id="p-scripts" role="tabpanel" aria-labelledby="t-scripts" hidden>
@@ -791,8 +786,9 @@ function apply(s) {
   if (mdCode) fillReel(false);
   if (!running && reels.length) { running = true; layout(); requestAnimationFrame(t => { lastT = t; frame(t); }); }
 }
-const TABS = ['room', 'creators', 'videos', 'scripts'];
+const TABS = ['room', 'creators', 'scripts'];
 function showTab(t, focus) {
+  if (t === 'videos') t = 'room';
   if (!TABS.includes(t)) t = 'room';
   TABS.forEach(k => {
     const on = k === t;
