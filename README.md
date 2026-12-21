@@ -15,9 +15,7 @@ Windows only for now.
    - Node.js LTS: `winget install OpenJS.NodeJS.LTS`
    - ffmpeg: `winget install Gyan.FFmpeg`
    - Git: `winget install Git.Git`
-2. This repo is private, so git on your computer must be signed in to GitHub with an account that has access.
-   The easiest way: `winget install GitHub.cli`, then `gh auth login` and `gh auth setup-git`.
-3. Add the marketplace and install the plugin. In a Claude Code session type:
+2. Add the marketplace and install the plugin. In a Claude Code session type:
    ```
    /plugin marketplace add teams-hash/Research-Hub
    /plugin install ig-research@research-hub
@@ -25,7 +23,7 @@ Windows only for now.
    Or in a terminal: `claude plugin marketplace add teams-hash/Research-Hub` then
    `claude plugin install ig-research@research-hub`.
    In the desktop app you can then also find it under **+ → Plugins**.
-4. Restart the session (or run `/reload-plugins`) and say **"open the research dashboard"**.
+3. Restart the session (or run `/reload-plugins`) and say **"open the research dashboard"**.
    The first time, Claude sets up the Python tools (a few minutes) and tells you if anything is missing.
 
 ## Where things are kept
