@@ -56,16 +56,20 @@ credit-repair, personal-finance, loan-underwriting, real-estate, investing; add 
 - **Commenters are private people.** Store comment text, likes and creator-reply flags only; never usernames (`post_capture.js` already drops them).
 - **Whisper mishears names.** Cross-check brand/person/product names in transcripts against on-screen text in the frames before quoting them.
 
-## Tools (installed, Windows-tested)
+## Tools (installed, Windows and Mac)
 
 ```bash
 SK="${CLAUDE_PLUGIN_ROOT}/skills/instagram-viral-researcher"
-PY="$HOME/.claude/ig-research/.venv/Scripts/python.exe"   # private venv: yt-dlp + faster-whisper
+case "$(uname -s)" in                     # private venv: yt-dlp + faster-whisper
+  MINGW*|MSYS*|CYGWIN*) PY="$HOME/.claude/ig-research/.venv/Scripts/python.exe" ;;   # Windows
+  *)                    PY="$HOME/.claude/ig-research/.venv/bin/python" ;;           # Mac
+esac
 ```
-(PowerShell: `$SK="${CLAUDE_PLUGIN_ROOT}\skills\instagram-viral-researcher"; $PY="$env:USERPROFILE\.claude\ig-research\.venv\Scripts\python.exe"`)
+(Windows PowerShell: `$SK="${CLAUDE_PLUGIN_ROOT}\skills\instagram-viral-researcher"; $PY="$env:USERPROFILE\.claude\ig-research\.venv\Scripts\python.exe"`)
 
-If `$PY` does not exist, the toolchain is not set up on this computer yet: run
-`powershell -ExecutionPolicy Bypass -File "$SK/scripts/setup.ps1"` first (takes a few minutes, once).
+If `$PY` does not exist, the toolchain is not set up on this computer yet. Run it first (takes a few minutes, once):
+Windows `powershell -ExecutionPolicy Bypass -File "$SK/scripts/setup.ps1"`, Mac `bash "$SK/scripts/setup.sh"`.
+Tell the user what it reports as MISSING (Mac: the `brew install ...` line it prints; Homebrew is at https://brew.sh).
 
 | Script | Does |
 |---|---|
@@ -78,7 +82,7 @@ If `$PY` does not exist, the toolchain is not set up on this computer yet: run
 | `"$PY" "$SK/scripts/analyze_video.py" <file-or-url> [--quick] [--out DIR] [--refresh]` | Downloads (URL; reuses an existing download unless `--refresh`), detects cuts, saves timestamped frames + 4x3 contact sheets, Whisper transcript with word timing, pace stats, audio heuristics, `report.md`. |
 | `"$PY" "$SK/scripts/originality_check.py" scripts.md --refs ig-research/videos/<code> ... --metrics metrics.json` | Flags any 6-word run a script shares with reference transcripts/captions. |
 
-**Browser** (only needed for view counts): in `logged-out` mode prefer the plugin's `playwright` MCP server (headless, `--isolated` Edge, so it is never signed in). In `signed-in` mode use the plugin's `instagram-signed-in` server instead. In the Claude desktop app the built-in browser (`mcp__Claude_Browser__*`) also works, but only while `grid_capture.js` reports `logged_out: true`. If neither browser exists, skip views and say so.
+**Browser** (only needed for view counts): in `logged-out` mode prefer the plugin's `playwright` MCP server (headless and `--isolated`, so it is never signed in; Edge on Windows, Chrome on Mac). In `signed-in` mode use the plugin's `instagram-signed-in` server instead. In the Claude desktop app the built-in browser (`mcp__Claude_Browser__*`) also works, but only while `grid_capture.js` reports `logged_out: true`. If neither browser exists, skip views and say so.
 
 **Where views come from:** a public Reel page shows likes, comments, date and caption to logged-out visitors, but **not views**. Views appear only on the creator's Reels grid, which loads about 12-16 recent Reels headless and about 44 in the desktop app's built-in browser, plus any pinned Reels. Reels outside a captured grid get "views: not public (logged out)".
 
@@ -118,7 +122,7 @@ Full playbook: [references/research-playbook.md](references/research-playbook.md
 
 - yt-dlp "empty media response" or "login required" means that Reel is withheld from logged-out viewers. Mark it unavailable; never add cookies. Many failures in a row mean rate limiting: pause and try later.
 - Update yt-dlp when Instagram changes: `"$PY" -m pip install -U yt-dlp`.
-- Rebuild the toolchain: `powershell -File "$SK/scripts/setup.ps1"`.
+- Rebuild the toolchain: Windows `powershell -ExecutionPolicy Bypass -File "$SK/scripts/setup.ps1"`, Mac `bash "$SK/scripts/setup.sh"`.
 - The first transcription downloads the Whisper `small` model (~460 MB) to `~/.cache/huggingface`. Use `--model base` on slow machines, or `--language es` (etc.) to force a language.
 - `carousel_capture.py` exits 2 with `COULD NOT ACCESS POST` when the post is withheld logged out. Report it; never analyze a carousel from its cover or caption alone without labelling it "caption-only, slides not viewed".
 - Grid snippets return `logged_out: false` in `logged-out` mode → that browser is signed in: stop and switch to the isolated Playwright browser.
@@ -127,10 +131,11 @@ Full playbook: [references/research-playbook.md](references/research-playbook.md
 ## Signed-in mode
 
 The person turned on "With my account" so Claude can see more (longer Reels grids, more view counts, comments).
-- **Browser:** only the `instagram-signed-in` MCP server (a visible Edge window with its own saved profile in the
-  plugin's data folder; it is not the person's normal browser and keeps the sign-in between sessions).
+- **Browser:** only the `instagram-signed-in` MCP server (a visible browser window, Edge on Windows and Chrome on Mac,
+  with its own saved profile in the plugin's data folder; it is not the person's normal browser profile and keeps the
+  sign-in between sessions).
 - **Signing in:** open `https://www.instagram.com/accounts/login/` in that browser and tell the person: "Sign in to
-  Instagram yourself in the Edge window that just opened, then tell me when you're done." Never type into the login
+  Instagram yourself in the browser window that just opened, then tell me when you're done." Never type into the login
   form, never read or repeat codes, and never handle 2FA, "Was this you?" or checkpoint pages: the person does them.
   When they say done, open `https://www.instagram.com/` and run `grid_capture.js` on any public profile; confirm
   `logged_out: false`.

@@ -19,13 +19,21 @@ A local page on **http://localhost:8765**, shown in the built-in browser pane (n
 ```bash
 SK="${CLAUDE_PLUGIN_ROOT}/skills/research-dashboard"
 RS="$SK/../instagram-viral-researcher"          # the sibling research skill (scripts, setup)
-PY="$HOME/.claude/ig-research/.venv/Scripts/python.exe"
+case "$(uname -s)" in                           # the private venv's Python
+  MINGW*|MSYS*|CYGWIN*) PY="$HOME/.claude/ig-research/.venv/Scripts/python.exe" ;;   # Windows
+  *)                    PY="$HOME/.claude/ig-research/.venv/bin/python" ;;           # Mac
+esac
 ```
+Works on Windows and Mac. Use these lines as they are; never swap in a hard-coded path from another computer.
 
 ## 1. Open it (every time the skill runs)
 
-0. If `$PY` does not exist, set up the tools once: `powershell -ExecutionPolicy Bypass -File "$RS/scripts/setup.ps1"`
-   (a few minutes). Tell the user what it reports as MISSING.
+0. If `$PY` does not exist, set up the tools once (a few minutes):
+   - Windows: `powershell -ExecutionPolicy Bypass -File "$RS/scripts/setup.ps1"`
+   - Mac: `bash "$RS/scripts/setup.sh"`
+
+   Tell the user what it reports as MISSING, with the install line it prints (Mac: `brew install ...`; if `brew`
+   itself is missing, point them to https://brew.sh). Run it again after they install.
 1. `preview_start` with `{name: "research-dashboard"}`. If the current project's `.claude/launch.json` has no such
    entry, add it first (keep the other entries):
    `{"name":"research-dashboard","runtimeExecutable":"<PY>","runtimeArgs":["<SK>/server.py"],"port":8765}` (absolute paths).
