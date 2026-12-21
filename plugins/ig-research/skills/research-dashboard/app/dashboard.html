@@ -186,6 +186,29 @@
   .more{display:block;margin:14px auto 0}
 
   .filters{display:flex;gap:6px;align-items:center}
+  .vwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+  .fp{position:sticky;top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 28px);overflow:auto}
+  .fp h3{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+  .fp h3 button{background:none;border:0;color:var(--y);font-size:12px;font-weight:700;letter-spacing:0;padding:0}
+  .fp label,.fp .lb{display:block;font-size:12.5px;font-weight:650;color:#cfcfcf;margin-bottom:5px}
+  .fp input,.fp select{width:100%;background:#0d0d0d;border:1px solid var(--line2);color:var(--ink);border-radius:9px;padding:7px 9px;font:inherit;font-size:13px}
+  .fp input:focus,.fp select:focus{outline:none;border-color:var(--y)}
+  .fp .rg{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;color:var(--mute)}
+  .fp .rg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .fp .chips{display:flex;gap:5px;flex-wrap:wrap}
+  .fp .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#cfcfcf;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;cursor:pointer}
+  .fp .tg input{width:auto;accent-color:var(--y)}
+  .fp .sv{background:transparent;color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:8px;font-weight:700;font-size:13px}
+  .fp .sv:hover{border-color:var(--y)}
+  .fp .saved{display:flex;flex-direction:column;gap:5px}
+  .fp .sf{display:flex;align-items:center;gap:6px}
+  .fp .sf button.ap{flex:1;text-align:left;background:#1a1a1a;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fp .sf button.ap:hover{border-color:var(--y)}
+  .fp .sf button.rm{background:none;border:0;color:var(--mute);font-size:16px;padding:2px 4px}
+  .vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px;font-size:13px;color:var(--mute)}
+  .vbar b{color:var(--ink)}
+  .vbar select{background:#0d0d0d;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:5px 8px;font:inherit;font-size:12.5px}
+  @media (max-width:980px){.vwrap{grid-template-columns:1fr}.fp{position:static;max-height:none}}
   .chip{border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:999px;padding:4px 13px;font-size:13px}
   .chip.on{background:var(--y);border-color:var(--y);color:#111;font-weight:700}
   select.who{background:var(--card);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:5px 9px;font:inherit;font-size:13px}
@@ -345,14 +368,28 @@
   </section>
 
   <section>
-    <div class="sec-h"><h2>Every short video</h2><span class="n" id="wall-n"></span>
-      <span class="r filters">
-        <select class="who" id="who"><option value="">All creators</option></select>
-        <button class="chip on" data-f="all">All</button><button class="chip" data-f="out">Outliers</button><button class="chip" data-f="saved">Saved</button>
-      </span>
-    </div>
+    <div class="sec-h"><h2>Every short video</h2><span class="n">Filter and search everything scanned for this client</span></div>
+    <div class="vwrap">
+    <form class="fp" id="fp" autocomplete="off" onsubmit="return false">
+      <h3>FILTERS <button type="button" id="fReset">Reset</button></h3>
+      <div><label for="who">Creators</label><select class="who" id="who"><option value="">All creators</option></select></div>
+      <div><label for="fKw">Keywords</label><input id="fKw" type="search" placeholder="Search captions, hooks, topics"></div>
+      <div><span class="lb">Show</span><div class="chips"><button type="button" class="chip on" data-f="all">All</button><button type="button" class="chip" data-f="out">Outliers</button><button type="button" class="chip" data-f="saved">Saved</button></div></div>
+      <div><span class="lb">Outlier score (× their usual)</span><div class="rg"><input id="fRmin" type="number" min="0" step="0.1" placeholder="0×" aria-label="Lowest outlier score"><span>–</span><input id="fRmax" type="number" min="0" step="0.1" placeholder="any" aria-label="Highest outlier score"></div></div>
+      <div><span class="lb">Views</span><div class="rg"><input id="fVmin" type="number" min="0" placeholder="0" aria-label="Fewest views"><span>–</span><input id="fVmax" type="number" min="0" placeholder="any" aria-label="Most views"></div></div>
+      <div><span class="lb">Engagement (likes + comments ÷ views)</span><div class="rg"><input id="fEmin" type="number" min="0" step="0.1" placeholder="0%" aria-label="Lowest engagement percent"><span>–</span><input id="fEmax" type="number" min="0" step="0.1" placeholder="100%" aria-label="Highest engagement percent"></div></div>
+      <div><span class="lb">Posted in the last</span><div class="rg2"><input id="fAgo" type="number" min="0" placeholder="any" aria-label="How many"><select id="fAgoU" aria-label="Unit"><option value="1">Days</option><option value="7">Weeks</option><option value="30" selected>Months</option><option value="365">Years</option></select></div></div>
+      <label class="tg" for="fAn">Include watched videos <input type="checkbox" id="fAn" checked></label>
+      <button type="button" class="sv" id="fSave">Save filter</button>
+      <div class="saved" id="fSaved"></div>
+    </form>
+    <div>
+    <div class="vbar"><span id="wall-n"></span><span class="grow"></span><label for="fSort">Sort</label>
+      <select id="fSort"><option value="ratio">Outlier score</option><option value="views">Views</option><option value="eng">Engagement</option><option value="new">Newest</option></select></div>
     <div class="wall" id="wall"><div class="empty">Videos appear here as creators are scanned. Hover one to play it, click to open it on Instagram.</div></div>
     <button class="btn more" id="more" style="display:none">Show more</button>
+    </div>
+    </div>
   </section>
   </div>
 
@@ -544,10 +581,40 @@ $('pause').onclick = () => {
 
 /* ---------- shelf + wall ---------- */
 const shelfEls = {}, wallEls = {};
+const FIELDS = ['fKw', 'fRmin', 'fRmax', 'fVmin', 'fVmax', 'fEmin', 'fEmax', 'fAgo', 'fAgoU', 'fSort'];
 let wallFilter = 'all', wallWho = '', wallLimit = 120;
 document.querySelectorAll('.chip').forEach(b => b.onclick = () => { wallFilter = b.dataset.f; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); wallLimit = 120; renderWall(); });
 $('who').onchange = e => { wallWho = e.target.value; wallLimit = 120; renderWall(); };
 $('more').onclick = () => { wallLimit += 120; renderWall(); };
+let fTimer = null;
+FIELDS.concat(['fAn']).forEach(id => $(id).addEventListener(id === 'fAn' || id === 'fSort' || id === 'fAgoU' ? 'change' : 'input', () => {
+  if (id === 'fKw' && $('fKw').value.trim()) loadAllCaptions();
+  clearTimeout(fTimer); fTimer = setTimeout(() => { wallLimit = 120; renderWall(); }, 150);
+}));
+function setShow(f) { wallFilter = f; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x.dataset.f === f)); }
+function curFilter() { const o = { who: $('who').value, show: wallFilter, an: $('fAn').checked }; FIELDS.forEach(id => o[id] = $(id).value); return o; }
+function applyFilter(o) {
+  FIELDS.forEach(id => { if (o[id] != null) $(id).value = o[id]; });
+  $('fAn').checked = o.an !== false; setShow(o.show || 'all');
+  wallWho = o.who || ''; $('who').value = wallWho;
+  if ($('fKw').value.trim()) loadAllCaptions();
+  wallLimit = 120; renderWall();
+}
+$('fReset').onclick = () => applyFilter({ fKw: '', fRmin: '', fRmax: '', fVmin: '', fVmax: '', fEmin: '', fEmax: '', fAgo: '', fAgoU: '30', fSort: 'ratio', who: '', show: 'all', an: true });
+const fKey = () => 'rd-filters-' + location.pathname;
+function savedFilters() { try { return JSON.parse(localStorage.getItem(fKey()) || '[]'); } catch (e) { return []; } }
+function renderSaved() {
+  const list = savedFilters();
+  $('fSaved').innerHTML = list.map((f, i) => `<div class="sf"><button type="button" class="ap" data-i="${i}" title="Apply this filter">${esc(f.name)}</button><button type="button" class="rm" data-i="${i}" aria-label="Delete ${esc(f.name)}">&times;</button></div>`).join('');
+  $('fSaved').querySelectorAll('.ap').forEach(b => b.onclick = () => applyFilter(savedFilters()[b.dataset.i].f));
+  $('fSaved').querySelectorAll('.rm').forEach(b => b.onclick = () => { const l = savedFilters(); l.splice(b.dataset.i, 1); localStorage.setItem(fKey(), JSON.stringify(l)); renderSaved(); });
+}
+$('fSave').onclick = () => {
+  const name = prompt('Name this filter', $('fKw').value.trim() || 'My filter'); if (!name) return;
+  const l = savedFilters().filter(x => x.name !== name); l.push({ name, f: curFilter() });
+  localStorage.setItem(fKey(), JSON.stringify(l)); renderSaved();
+};
+renderSaved();
 function hoverPlay(el, get) {
   el.onmouseenter = () => { const r = get(); if (!r || !r.clip || el.querySelector('video')) return; const v = document.createElement('video'); v.src = src(r.clip); v.muted = true; v.loop = true; v.playsInline = true; el.insertBefore(v, el.querySelector('.rb')); v.play().catch(() => {}); };
   el.onmouseleave = () => { const v = el.querySelector('video'); if (v && !el.dataset.keep) { v.pause(); v.remove(); } };
@@ -585,13 +652,44 @@ function renderShelf() {
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
   });
 }
+function engOf(r) { return r.views && (r.likes != null || r.comments != null) ? ((r.likes || 0) + (r.comments || 0)) / r.views * 100 : null; }
+function dateMs(d) { return d && /^\d{8}$/.test(d) ? Date.parse(d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6) + 'T12:00:00') : null; }
+function num(id) { const v = $(id).value.trim(); return v === '' ? null : Number(v); }
+function textOf(r) { return [fullCap[r.code], r.caption, r.topic, r.hook, r.creator].filter(Boolean).join(' ').toLowerCase(); }
+let capsLoading = false;
+function loadAllCaptions() {  // full captions live next to each preview; fetch them once so keywords search all of it
+  if (capsLoading) return; capsLoading = true;
+  const todo = reels.filter(r => r.thumb && fullCap[r.code] == null).map(r => r.code);
+  let i = 0;
+  const next = () => { const code = todo[i++]; if (!code) return Promise.resolve();
+    return fetch('files/dashboard/media/' + encodeURIComponent(code) + '.json').then(x => x.ok ? x.json() : null)
+      .then(m => { fullCap[code] = (m && m.description) || ''; }).catch(() => { fullCap[code] = ''; }).then(next); };
+  Promise.all([next(), next(), next(), next(), next(), next()]).then(() => renderWall());
+}
 function renderWall() {
   const box = $('wall');
-  let list = reels.slice().sort((a, b) => (b.ratio || 0) - (a.ratio || 0) || (b.views || 0) - (a.views || 0));
-  if (wallWho) list = list.filter(r => r.creator === wallWho);
-  if (wallFilter === 'out') list = list.filter(r => (r.ratio || 0) >= 3);
-  if (wallFilter === 'saved') list = list.filter(isSaved);
-  $('wall-n').textContent = list.length + ' shown · click one to open it';
+  const kw = $('fKw').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rmin = num('fRmin'), rmax = num('fRmax'), vmin = num('fVmin'), vmax = num('fVmax'), emin = num('fEmin'), emax = num('fEmax');
+  const ago = num('fAgo'), since = ago ? Date.now() - ago * Number($('fAgoU').value) * 864e5 : null;
+  const withWatched = $('fAn').checked, sort = $('fSort').value;
+  let list = reels.filter(r => {
+    if (wallWho && r.creator !== wallWho) return false;
+    if (wallFilter === 'out' && (r.ratio || 0) < 3) return false;
+    if (wallFilter === 'saved' && !isSaved(r)) return false;
+    if (!withWatched && /analy|scripted/.test(r.status || '')) return false;
+    if (rmin != null && !(r.ratio >= rmin)) return false;
+    if (rmax != null && !(r.ratio <= rmax)) return false;
+    if (vmin != null && !(r.views >= vmin)) return false;
+    if (vmax != null && !(r.views <= vmax)) return false;
+    if (emin != null || emax != null) { const e = engOf(r); if (e == null || (emin != null && e < emin) || (emax != null && e > emax)) return false; }
+    if (since) { const t = dateMs(r.date); if (t == null || t < since) return false; }
+    if (kw.length) { const t = textOf(r); if (!kw.every(w => t.includes(w))) return false; }
+    return true;
+  });
+  const key = { ratio: r => r.ratio || 0, views: r => r.views || 0, eng: r => engOf(r) || 0, new: r => dateMs(r.date) || 0 }[sort] || (r => r.ratio || 0);
+  list.sort((a, b) => key(b) - key(a) || (b.views || 0) - (a.views || 0));
+  $('wall-n').innerHTML = 'Showing <b>' + Math.min(list.length, wallLimit) + '</b> of <b>' + list.length + '</b>' + (list.length !== reels.length ? ' (of ' + reels.length + ' scanned)' : '') + (kw.length && capsLoading && reels.some(r => r.thumb && fullCap[r.code] == null) ? ' · loading captions…' : '');
+  if ($('tc-videos')) $('tc-videos').textContent = reels.length;
   const shown = list.slice(0, wallLimit);
   $('more').style.display = list.length > shown.length ? '' : 'none';
   if (!shown.length) { for (const el of Object.values(wallEls)) el.remove(); box.querySelector('.empty') || (box.innerHTML = '<div class="empty">' + (reels.length ? 'Nothing matches this filter.' : 'Videos appear here as creators are scanned. Hover one to play it, click to open it on Instagram.') + '</div>'); return; }
