@@ -1,6 +1,6 @@
 ---
 name: instagram-viral-researcher
-description: Research Instagram Reels, carousels and creator accounts, keep every finding in a searchable content-intelligence library, and turn it into original scripts and carousel outlines, logged out, without connecting any Instagram account. Use whenever the user wants to analyze an Instagram Reel, carousel or post (URL or uploaded file) for its hook, slides, structure, editing, CTA and why it performs; investigate a competitor or creator account (give a username or profile link); find viral, trending or top-performing Reels, carousels, creators or competitors in a niche; detect viral patterns; search or reuse past research ("what do we have on ...", "search the library"); monitor competitors over time; or write Reel scripts or carousel outlines based on real Instagram references. Triggers include "analyze this Instagram Reel", "find 20 viral Reels about business funding", "find trending Instagram videos about credit", "research viral hooks in my niche", "find competitors creating similar content", "create 5 scripts based on viral Instagram references", "turn this video into an original script", "find 10 Reels we can use as creative inspiration". Not for editing footage (use my-editing-style) and never for posting, DMs or account actions.
+description: Research Instagram Reels, carousels and creator accounts, keep every finding in a searchable content-intelligence library, and turn it into original scripts and carousel outlines, logged out by default (or, if the person chose it, in a separate browser they signed in to themselves). Use whenever the user wants to analyze an Instagram Reel, carousel or post (URL or uploaded file) for its hook, slides, structure, editing, CTA and why it performs; investigate a competitor or creator account (give a username or profile link); find viral, trending or top-performing Reels, carousels, creators or competitors in a niche; detect viral patterns; search or reuse past research ("what do we have on ...", "search the library"); monitor competitors over time; or write Reel scripts or carousel outlines based on real Instagram references. Triggers include "analyze this Instagram Reel", "find 20 viral Reels about business funding", "find trending Instagram videos about credit", "research viral hooks in my niche", "find competitors creating similar content", "create 5 scripts based on viral Instagram references", "turn this video into an original script", "find 10 Reels we can use as creative inspiration". Not for editing footage (use my-editing-style) and never for posting, DMs or account actions.
 ---
 
 # Instagram Viral Researcher
@@ -33,7 +33,18 @@ credit-repair, personal-finance, loan-underwriting, real-estate, investing; add 
 
 ## Ground rules (never break these)
 
-- **No Instagram account, ever.** Never ask for, accept or type Instagram/Meta credentials. Never pass cookies to yt-dlp (`--cookies`, `--cookies-from-browser`), even when its error message suggests it. Never use Claude in Chrome on instagram.com (it is the user's real, signed-in browser). If a browser shows you signed in to Instagram (`logged_out: false`), stop using it for Instagram.
+- **Logged out unless the person chose otherwise.** The mode is `instagram` in `~/.claude/ig-research/config.json`
+  (`logged-out` if the file or key is missing; the dashboard's "How Claude browses Instagram" switch sets it).
+  - Never ask for, accept or type Instagram/Meta passwords or codes: the person signs in themselves, in the window.
+  - Never pass cookies to yt-dlp (`--cookies`, `--cookies-from-browser`) and never copy cookies out of a browser, in
+    either mode, even when an error message suggests it. Downloads and transcripts stay logged out.
+  - Never use Claude in Chrome on instagram.com (it is the user's real browser).
+  - `logged-out`: browse only with the isolated `playwright` browser (or the desktop app's built-in browser while it
+    reports `logged_out: true`). If a browser shows you signed in (`logged_out: false`), stop using it for Instagram.
+  - `signed-in`: browse only with the plugin's `instagram-signed-in` browser (see "Signed-in mode" below). No other
+    browser may be signed in.
+- **Read only, in both modes.** No posting, liking, following, unfollowing, commenting, DMs, saving, story views on
+  purpose, or account settings. Never click Follow, Like, Save, Message or anything that changes the account.
 - **Read only.** No posting, liking, following, commenting, DMs, saving or account settings.
 - **No workarounds.** No private/internal Instagram API calls, spoofed headers or app IDs, CAPTCHA solving, or login-wall bypassing. Closing a dismissible sign-up popup is fine. If Instagram or a search engine blocks you, stop that path and say so.
 - **Never fabricate.** Every Reel URL must come from a tool result in this session (search result, browser page, yt-dlp output). Every number must come from a tool output and carry its source and capture date. A metric you could not get is written as "not public (logged out)", never estimated. Don't present a guess as a hook quote.
@@ -67,7 +78,7 @@ If `$PY` does not exist, the toolchain is not set up on this computer yet: run
 | `"$PY" "$SK/scripts/analyze_video.py" <file-or-url> [--quick] [--out DIR] [--refresh]` | Downloads (URL; reuses an existing download unless `--refresh`), detects cuts, saves timestamped frames + 4x3 contact sheets, Whisper transcript with word timing, pace stats, audio heuristics, `report.md`. |
 | `"$PY" "$SK/scripts/originality_check.py" scripts.md --refs ig-research/videos/<code> ... --metrics metrics.json` | Flags any 6-word run a script shares with reference transcripts/captions. |
 
-**Browser** (only needed for view counts): prefer the `playwright` MCP server (registered at user scope: headless, `--isolated` Edge, so it is never signed in). In the Claude desktop app the built-in browser (`mcp__Claude_Browser__*`) also works, but only while `grid_capture.js` reports `logged_out: true`. If neither browser exists, skip views and say so.
+**Browser** (only needed for view counts): in `logged-out` mode prefer the plugin's `playwright` MCP server (headless, `--isolated` Edge, so it is never signed in). In `signed-in` mode use the plugin's `instagram-signed-in` server instead. In the Claude desktop app the built-in browser (`mcp__Claude_Browser__*`) also works, but only while `grid_capture.js` reports `logged_out: true`. If neither browser exists, skip views and say so.
 
 **Where views come from:** a public Reel page shows likes, comments, date and caption to logged-out visitors, but **not views**. Views appear only on the creator's Reels grid, which loads about 12-16 recent Reels headless and about 44 in the desktop app's built-in browser, plus any pinned Reels. Reels outside a captured grid get "views: not public (logged out)".
 
@@ -110,7 +121,27 @@ Full playbook: [references/research-playbook.md](references/research-playbook.md
 - Rebuild the toolchain: `powershell -File "$SK/scripts/setup.ps1"`.
 - The first transcription downloads the Whisper `small` model (~460 MB) to `~/.cache/huggingface`. Use `--model base` on slow machines, or `--language es` (etc.) to force a language.
 - `carousel_capture.py` exits 2 with `COULD NOT ACCESS POST` when the post is withheld logged out. Report it; never analyze a carousel from its cover or caption alone without labelling it "caption-only, slides not viewed".
-- Grid snippets return `logged_out: false` → that browser is signed in: stop and switch to the isolated Playwright browser.
+- Grid snippets return `logged_out: false` in `logged-out` mode → that browser is signed in: stop and switch to the isolated Playwright browser.
+- Grid snippets return `logged_out: true` in `signed-in` mode → the session expired: ask the person to sign in again (dashboard → Sign in to Instagram), and scan logged out meanwhile only if they say so.
+
+## Signed-in mode
+
+The person turned on "With my account" so Claude can see more (longer Reels grids, more view counts, comments).
+- **Browser:** only the `instagram-signed-in` MCP server (a visible Edge window with its own saved profile in the
+  plugin's data folder; it is not the person's normal browser and keeps the sign-in between sessions).
+- **Signing in:** open `https://www.instagram.com/accounts/login/` in that browser and tell the person: "Sign in to
+  Instagram yourself in the Edge window that just opened, then tell me when you're done." Never type into the login
+  form, never read or repeat codes, and never handle 2FA, "Was this you?" or checkpoint pages: the person does them.
+  When they say done, open `https://www.instagram.com/` and run `grid_capture.js` on any public profile; confirm
+  `logged_out: false`.
+- **Pace like a person:** one profile at a time, at most ~20 profiles an hour, wait 20–40 s between profiles, no
+  parallel tabs, no rapid scrolling beyond what `grid_capture.js` does.
+- **Stop at once** on a CAPTCHA, "Try again later", "We restrict certain activity", a checkpoint or a sign-out: tell the
+  person what the page says, and do not retry that day unless they ask.
+- **Privacy:** what you see signed in still follows the comment rule (no commenter usernames). Private accounts stay
+  out of research even if the signed-in account follows them.
+- Numbers seen signed in are labelled "seen signed in" in notes; everything else (sources, dates, never inventing)
+  is unchanged.
 
 ## Workflow D: analyze a carousel (every slide)
 

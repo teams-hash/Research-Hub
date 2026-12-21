@@ -24,6 +24,8 @@
   .brand{font-weight:800;letter-spacing:-.02em;font-size:15px;text-decoration:none}
   .brand span{color:var(--y)}
   .sep{color:var(--mute2)}
+  .igm{font-size:12px;font-weight:700;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;color:var(--mute);text-decoration:none}
+  .igm.on{border-color:var(--y);color:var(--y)}
   select.client{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-weight:650}
   .grow{flex:1}
   .folder{font-size:11.5px;color:var(--mute2);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -241,6 +243,7 @@
     <a class="brand" href="/">Research <span>dashboard</span></a>
     <span class="sep">/</span>
     <select class="client" id="client" title="Switch client"></select>
+    <a class="igm" id="igm" href="/" title="Change how Claude browses Instagram">Instagram: logged out</a>
     <span class="grow"></span>
     <span class="folder mono" id="folder"></span>
   </div>
@@ -813,6 +816,10 @@ $('nsSelf').onclick = async () => {
 };
 $('client').onchange = e => { location.href = '/c/' + e.target.value + '/'; };
 let timer = null;
+fetch('/api/settings', { cache: 'no-store' }).then(r => r.json()).then(c => {
+  const on = c.instagram === 'signed-in';
+  $('igm').textContent = on ? 'Instagram: with my account' : 'Instagram: logged out'; $('igm').classList.toggle('on', on);
+}).catch(() => {});
 async function poll(once) {
   try { const r = await fetch('state.json?_=' + Date.now(), { cache: 'no-store' }); if (r.ok) apply(await r.json()); } catch (e) {}
   if (!once) timer = setTimeout(poll, 1500);

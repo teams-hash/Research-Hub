@@ -26,6 +26,17 @@ Windows only for now.
 3. Restart the session (or run `/reload-plugins`) and say **"open the research dashboard"**.
    The first time, Claude sets up the Python tools (a few minutes) and tells you if anything is missing.
 
+## Browsing Instagram with your own account (optional)
+
+By default Claude browses Instagram logged out. On the dashboard's client picker, **How Claude browses Instagram**
+switches to **With my account**: press **Sign in to Instagram**, and Claude opens a separate Edge window where you
+sign in yourself (Claude never sees your password). That window keeps you signed in between sessions, and Claude
+then sees longer Reels grids, more view counts and comments.
+
+Claude only looks: it never likes, follows, comments or messages, goes slowly, and stops if Instagram shows any
+warning. Instagram can still limit accounts that browse automatically, so use a spare account, not your main one or
+a client's. Video downloads and transcripts always stay logged out.
+
 ## Where things are kept
 
 - Python tools: `%USERPROFILE%\.claude\ig-research\.venv` (survives plugin updates).

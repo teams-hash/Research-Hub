@@ -1,6 +1,6 @@
 ---
 name: research-dashboard
-description: Open the Research dashboard (the dark "Screening room" for Instagram creator research) in Claude's browser pane, with one dashboard per client, and run the scans its buttons ask for. Use when the user says "research dashboard", "open the dashboard", "screening room", "/research-dashboard", "research creators for <client>", "open <client>'s research", or clicks Add and scan / Scan again on the dashboard. Research itself follows the instagram-viral-researcher skill (logged out, read only).
+description: Open the Research dashboard (the dark "Screening room" for Instagram creator research) in Claude's browser pane, with one dashboard per client, and run the scans its buttons ask for. Use when the user says "research dashboard", "open the dashboard", "screening room", "/research-dashboard", "research creators for <client>", "open <client>'s research", or clicks Add and scan / Scan again on the dashboard. Research itself follows the instagram-viral-researcher skill (logged out by default, read only).
 ---
 
 # Research dashboard
@@ -49,10 +49,13 @@ D="<path>/dashboard"            # the client's dashboard folder
 ```
 For each user (one at a time):
 1. `"$PY" "$D/dash.py" creator <u> --status scanning`
-2. Capture the Reels grid **logged out**, exactly as instagram-viral-researcher Workflow E step 2 says: Playwright MCP
-   (isolated, never signed in) on `https://www.instagram.com/<u>/reels/`, run `scripts/grid_capture.js` from that skill,
-   save the JSON unchanged as `<path>/<YYYY-MM-DD>-<niche-or-client>/grid_<u>.json`. If `logged_out` is false, stop
-   using that browser. If the profile is private/missing, `dash.py creator <u> --status "not public"` and move on.
+2. Capture the Reels grid as instagram-viral-researcher Workflow E step 2 says, in the browser for the request's
+   `"instagram"` mode: `logged-out` → the isolated `playwright` server (if `logged_out` is false, stop using it);
+   `signed-in` → the `instagram-signed-in` server, following that skill's "Signed-in mode" (pacing, stop on any
+   warning; if `logged_out` comes back true, ask the person to sign in again). Open
+   `https://www.instagram.com/<u>/reels/`, run `scripts/grid_capture.js` from that skill, save the JSON unchanged as
+   `<path>/<YYYY-MM-DD>-<niche-or-client>/grid_<u>.json`. If the profile is private/missing,
+   `dash.py creator <u> --status "not public"` and move on.
 3. `"$PY" "$D/dash.py" sync-grids "<run folder>"` (followers, usual = median views, ratios, outliers ≥3×).
 After all users:
 4. Fetch covers + preview clips in the background: `"$PY" "$D/wall_fetch.py" --limit 150 --sleep 3`
@@ -99,10 +102,17 @@ keep the dashboard current:
 - scripts: `dash.py script "<title>" --refs code1,code2 --status drafting|written --file "<relative to ig-research>"`
   then `dash.py reel <code> --status scripted` for each reference.
 
+### A sign-in request (`"kind": "ig-login"`)
+
+Sent by **Sign in to Instagram** on the client picker (it also switches the mode to `signed-in`). There is no client.
+Follow instagram-viral-researcher "Signed-in mode" → Signing in: open the login page in the `instagram-signed-in`
+browser, ask the person to sign in themselves in that window, wait for them to say done, check `logged_out: false`,
+then `wait_request.py done <id>` and listen again. Never type into the form.
+
 ## Rules
 
-- All instagram-viral-researcher ground rules apply: no Instagram login or cookies, read only, never invent links or
-  numbers, "not public (logged out)" when unknown.
+- All instagram-viral-researcher ground rules apply: logged out unless the person chose "With my account", never a
+  password or cookies from Claude, read only, never invent links or numbers, "not public (logged out)" when unknown.
 - Every client's data stays in its own folder; never mix creators between clients.
 - Only stop the server or a fetcher you started. The page's × only removes a creator from that client's dashboard.
 - If port 8765 is busy with something else, start the server with `--port <free port>` via a new launch entry.

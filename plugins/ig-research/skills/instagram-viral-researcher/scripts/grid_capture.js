@@ -9,8 +9,10 @@
 // Built-in browser (javascript_tool): await (<this file's text>)()
 //   then save the returned JSON unchanged.
 //
-// If the result says logged_out: false, the browser is signed in to Instagram: discard it and
-// switch to the isolated Playwright browser. The skill never uses a signed-in session.
+// logged_out: false means the browser is signed in to Instagram. That is only allowed in the
+// plugin's own "instagram-signed-in" browser when the person chose "With my account"; anywhere else,
+// discard the result and switch to the isolated logged-out Playwright browser.
+// Signed in, the grid keeps loading, so the snippet scrolls further (slowly) to collect more Reels.
 async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const reelsTab = /\/reels\/?$/.test(location.pathname);
@@ -35,10 +37,15 @@ async () => {
       });
     }
   };
-  for (let i = 0; i < 4; i++) {
+  const signedIn = !document.querySelector('a[href*="/accounts/login"], a[href*="/accounts/emailsignup"]');
+  const rounds = signedIn ? 12 : 4;
+  let still = 0;
+  for (let i = 0; i < rounds && still < 2; i++) {
+    const before = seen.size;
     grab();
+    still = seen.size === before && i > 0 ? still + 1 : 0;
     window.scrollBy(0, 1400);
-    await sleep(1800);
+    await sleep(signedIn ? 2500 + Math.random() * 1500 : 1800);
   }
   grab();
   const meta = document.querySelector('meta[property="og:description"]') || document.querySelector('meta[name="description"]');

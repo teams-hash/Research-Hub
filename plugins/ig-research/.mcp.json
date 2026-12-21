@@ -3,6 +3,10 @@
     "playwright": {
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.83", "--browser", "msedge", "--isolated", "--headless"]
+    },
+    "instagram-signed-in": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.83", "--browser", "msedge", "--user-data-dir", "${CLAUDE_PLUGIN_DATA}/instagram-browser"]
     }
   }
 }

@@ -16,6 +16,20 @@ APP = os.path.join(HERE, "app")
 TOOLS = os.path.join(HERE, "tools")
 ROOT = os.environ.get("IG_RESEARCH_ROOT") or os.path.join(os.path.expanduser("~"), "Desktop", "CLIENT RESEARCH")
 RESEARCHER = os.path.join(os.path.dirname(HERE), "instagram-viral-researcher")
+CONFIG = os.path.join(os.path.expanduser("~"), ".claude", "ig-research", "config.json")
+MODES = ("logged-out", "signed-in")
+
+
+def settings():
+    c = read_json(CONFIG, {}) if os.path.exists(CONFIG) else {}
+    if c.get("instagram") not in MODES:
+        c["instagram"] = "logged-out"
+    return c
+
+
+def save_settings(c):
+    os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
+    write_json(CONFIG, c)
 
 mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("text/plain; charset=utf-8", ".md")  # shows in the browser instead of downloading
@@ -115,10 +129,12 @@ def create_client(name):
 
 def queue(slug, kind, users=None, extra=None):
     path = os.path.join(ROOT, "requests.json")
+    c = clients().get(slug, {}) if slug else {}
     with Lock(path):
         q = read_json(path, [])
-        q.append({"id": f"{int(time.time()*1000)}", "client": slug, "name": clients()[slug]["name"],
-                  "path": clients()[slug]["path"], "kind": kind, "users": users or [], **(extra or {}),
+        q.append({"id": f"{int(time.time()*1000)}", "client": slug, "name": c.get("name", ""),
+                  "path": c.get("path", ""), "kind": kind, "users": users or [], **(extra or {}),
+                  "instagram": settings()["instagram"],
                   "at": time.strftime("%Y-%m-%d %H:%M:%S"), "status": "pending"})
         write_json(path, q[-200:])
 
@@ -271,6 +287,8 @@ class H(BaseHTTPRequestHandler):
             return self.file(os.path.join(APP, "home.html"))
         if path == "/api/clients":
             return self.send(200, [client_summary(k, v) for k, v in clients().items()])
+        if path == "/api/settings":
+            return self.send(200, settings())
         m = re.match(r"^/c/([a-z0-9-]+)(/.*)?$", path)
         if m:
             slug, rest = m.group(1), m.group(2) or ""
@@ -304,6 +322,18 @@ class H(BaseHTTPRequestHandler):
         try:
             if path == "/api/clients":
                 return self.send(200, {"slug": create_client(str(b.get("name", "")))})
+            if path == "/api/settings":
+                c = settings()
+                if b.get("instagram") in MODES:
+                    c["instagram"] = b["instagram"]
+                save_settings(c)
+                return self.send(200, c)
+            if path == "/api/ig-login":
+                c = settings()
+                c["instagram"] = "signed-in"
+                save_settings(c)
+                queue("", "ig-login")
+                return self.send(200, c)
             m = re.match(r"^/c/([a-z0-9-]+)/api/(add|remove|rescan|save|script|watch|draft)$", path)
             if not m or m.group(1) not in clients():
                 return self.send(404, {"error": "not found"})
