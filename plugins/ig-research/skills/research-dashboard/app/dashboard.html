@@ -214,6 +214,8 @@
   .fp label,.fp .lb{display:block;font-size:12.5px;font-weight:650;color:#cfcfcf;margin-bottom:5px}
   .fp input,.fp select{width:100%;background:#0d0d0d;border:1px solid var(--line2);color:var(--ink);border-radius:9px;padding:7px 9px;font:inherit;font-size:13px}
   .fp input:focus,.fp select:focus{outline:none;border-color:var(--y)}
+  .fp .fcount{font-size:13px;color:var(--mute)} .fp .fcount b{color:var(--y)}
+  .fp .fnote{font-size:11.5px;color:var(--mute);margin-top:4px;line-height:1.4}
   .fp .rg{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;color:var(--mute)}
   .fp .rg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .fp .chips{display:flex;gap:5px;flex-wrap:wrap}
@@ -369,12 +371,13 @@
     <div class="vwrap">
     <form class="fp" id="fp" autocomplete="off" onsubmit="return false">
       <h3>FILTERS <button type="button" id="fReset">Reset</button></h3>
+      <div class="fcount" id="fCount" aria-live="polite"></div>
       <div><label for="who">Creators</label><select class="who" id="who"><option value="">All creators</option></select></div>
-      <div><label for="fKw">Keywords</label><input id="fKw" type="search" placeholder="Search captions, hooks, topics"></div>
+      <div><label for="fKw">Keywords</label><input id="fKw" type="search" placeholder="Search captions, hooks, topics"><div class="fnote" id="fKwNote"></div></div>
       <div><span class="lb">Show</span><div class="chips"><button type="button" class="chip on" data-f="all">All</button><button type="button" class="chip" data-f="out">Outliers</button><button type="button" class="chip" data-f="saved">Saved</button></div></div>
       <div><span class="lb">Outlier score (× their usual)</span><div class="rg"><input id="fRmin" type="number" min="0" step="0.1" placeholder="0×" aria-label="Lowest outlier score"><span>–</span><input id="fRmax" type="number" min="0" step="0.1" placeholder="any" aria-label="Highest outlier score"></div></div>
       <div><span class="lb">Views</span><div class="rg"><input id="fVmin" type="number" min="0" placeholder="0" aria-label="Fewest views"><span>–</span><input id="fVmax" type="number" min="0" placeholder="any" aria-label="Most views"></div></div>
-      <div><span class="lb">Engagement (likes + comments ÷ views)</span><div class="rg"><input id="fEmin" type="number" min="0" step="0.1" placeholder="0%" aria-label="Lowest engagement percent"><span>–</span><input id="fEmax" type="number" min="0" step="0.1" placeholder="100%" aria-label="Highest engagement percent"></div></div>
+      <div><span class="lb">Engagement (likes + comments ÷ views)</span><div class="fnote" id="fEngNote"></div><div class="rg"><input id="fEmin" type="number" min="0" step="0.1" placeholder="0%" aria-label="Lowest engagement percent"><span>–</span><input id="fEmax" type="number" min="0" step="0.1" placeholder="100%" aria-label="Highest engagement percent"></div></div>
       <div><span class="lb">Posted in the last</span><div class="rg2"><input id="fAgo" type="number" min="0" placeholder="any" aria-label="How many"><select id="fAgoU" aria-label="Unit"><option value="1">Days</option><option value="7">Weeks</option><option value="30" selected>Months</option><option value="365">Years</option></select></div></div>
       <label class="tg" for="fAn">Include watched videos <input type="checkbox" id="fAn" checked></label>
       <button type="button" class="sv" id="fSave">Save filter</button>
@@ -693,6 +696,18 @@ function renderShelf() {
 }
 function engOf(r) { return r.views && (r.likes != null || r.comments != null) ? ((r.likes || 0) + (r.comments || 0)) / r.views * 100 : null; }
 function dateMs(d) { return d && /^\d{8}$/.test(d) ? Date.parse(d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6) + 'T12:00:00') : null; }
+const SC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', scCache = {};
+function codeMs(code) {  // posting time decoded offline from the Instagram shortcode (media id >> 23 + IG epoch)
+  if (code in scCache) return scCache[code];
+  let v = null;
+  if (code && code.length === 11 && [...code].every(c => SC.includes(c))) {
+    let n = 0n; for (const ch of code) n = n * 64n + BigInt(SC.indexOf(ch));
+    v = Number(n >> 23n) + 1314220021721;
+    if (!(v > 1.3e12 && v < Date.now() + 864e5)) v = null;
+  }
+  return (scCache[code] = v);
+}
+function reelMs(r) { return dateMs(r.date) || codeMs(r.code); }
 function num(id) { const v = $(id).value.trim(); return v === '' ? null : Number(v); }
 function textOf(r) { return [fullCap[r.code], r.caption, r.topic, r.hook, r.creator].filter(Boolean).join(' ').toLowerCase(); }
 let capsLoading = false;
@@ -721,14 +736,19 @@ function renderWall() {
     if (vmin != null && !(r.views >= vmin)) return false;
     if (vmax != null && !(r.views <= vmax)) return false;
     if (emin != null || emax != null) { const e = engOf(r); if (e == null || (emin != null && e < emin) || (emax != null && e > emax)) return false; }
-    if (since) { const t = dateMs(r.date); if (t == null || t < since) return false; }
+    if (since) { const t = reelMs(r); if (t == null || t < since) return false; }
     if (kw.length) { const t = textOf(r); if (!kw.every(w => t.includes(w))) return false; }
     return true;
   });
-  const key = { ratio: r => r.ratio || 0, views: r => r.views || 0, eng: r => engOf(r) || 0, new: r => dateMs(r.date) || 0 }[sort] || (r => r.ratio || 0);
+  const key = { ratio: r => r.ratio || 0, views: r => r.views || 0, eng: r => engOf(r) || 0, new: r => reelMs(r) || 0 }[sort] || (r => r.ratio || 0);
   list.sort((a, b) => key(b) - key(a) || (b.views || 0) - (a.views || 0));
   $('wall-n').innerHTML = 'Showing <b>' + Math.min(list.length, wallLimit) + '</b> of <b>' + list.length + '</b>' + (list.length !== reels.length ? ' (of ' + reels.length + ' scanned)' : '') + (kw.length && capsLoading && reels.some(r => r.thumb && fullCap[r.code] == null) ? ' · loading captions…' : '');
   if ($('tc-videos')) $('tc-videos').textContent = reels.length;
+  $('fCount').innerHTML = '<b>' + list.length + '</b> of ' + reels.length + ' videos match';
+  const known = reels.filter(r => r.likes != null || r.comments != null).length;
+  const capd = reels.filter(r => r.thumb).length;
+  $('fEngNote').textContent = known < reels.length ? 'Known for ' + known + ' of ' + reels.length + ' videos so far (the rest fill in as previews download). Setting this hides the others.' : '';
+  $('fKwNote').textContent = capd < reels.length ? 'Full captions for ' + capd + ' of ' + reels.length + ' videos so far; the rest search their hook and topic only.' : '';
   const shown = list.slice(0, wallLimit);
   $('more').style.display = list.length > shown.length ? '' : 'none';
   if (!shown.length) { for (const el of Object.values(wallEls)) el.remove(); box.querySelector('.empty') || (box.innerHTML = '<div class="empty">' + (reels.length ? 'Nothing matches this filter.' : 'Videos appear here as creators are scanned. Hover one to play it, click to open it on Instagram.') + '</div>'); return; }
