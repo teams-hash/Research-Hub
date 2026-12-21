@@ -30,6 +30,31 @@
   .grow{flex:1}
   .folder{font-size:11.5px;color:var(--mute2);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+  /* ---------- side tabs ---------- */
+  .shell{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;align-items:start}
+  .side{position:sticky;top:14px;display:flex;flex-direction:column;gap:6px}
+  .tab{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:1px solid transparent;color:var(--mute);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;text-align:left}
+  .tab:hover{color:var(--ink);background:var(--card)}
+  .tab[aria-selected="true"]{color:var(--ink);background:var(--card);border-color:var(--line2);box-shadow:inset 3px 0 0 var(--y)}
+  .tab[aria-selected="true"] svg{color:var(--y)}
+  .tab .c{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--mute);background:#1d1d1d;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+  .tab[aria-selected="true"] .c{color:#111;background:var(--y)}
+  .main{display:flex;flex-direction:column;gap:26px;min-width:0}
+  .tp[hidden]{display:none!important}
+  .tp{display:flex;flex-direction:column;gap:26px}
+  .kpi.go{cursor:pointer} .kpi.go:hover{border-color:var(--y)}
+  .sclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .sci{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit;transition:border-color .2s}
+  a.sci:hover{border-color:var(--y)}
+  .sci .th{flex:none;width:54px;height:96px;border-radius:8px;background:#1c1c1c center/cover;border:1px solid var(--line2)}
+  .sci .bd{min-width:0;display:flex;flex-direction:column;gap:6px}
+  .sci b{font-size:14.5px;line-height:1.35}
+  .sci .meta{font-size:12px;color:var(--mute)}
+  .sci .sst{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 7px;background:#2a2a2a;color:var(--ink)}
+  .sci .sst.ok{background:var(--y);color:#111}
+  .sci .op{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--y)}
+  @media (max-width:820px){.shell{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto}.tab{width:auto;white-space:nowrap}.tab .c{margin-left:6px}}
+
   /* ---------- screening room ---------- */
   .room{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
   .room-h{display:flex;align-items:center;gap:14px;padding:14px 20px;flex-wrap:wrap}
@@ -248,6 +273,15 @@
     <span class="folder mono" id="folder"></span>
   </div>
 
+  <div class="shell">
+  <nav class="side" role="tablist" aria-label="Dashboard sections" aria-orientation="vertical">
+    <button class="tab" role="tab" id="t-room" data-tab="room" aria-controls="p-room"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/></svg>Screening room</button>
+    <button class="tab" role="tab" id="t-creators" data-tab="creators" aria-controls="p-creators"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M17 4a4 4 0 0 1 0 8M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>Creators<span class="c" id="tc-creators">0</span></button>
+    <button class="tab" role="tab" id="t-videos" data-tab="videos" aria-controls="p-videos"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Videos<span class="c" id="tc-videos">0</span></button>
+    <button class="tab" role="tab" id="t-scripts" data-tab="scripts" aria-controls="p-scripts"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Scripts<span class="c" id="tc-scripts">0</span></button>
+  </nav>
+  <div class="main">
+  <div class="tp" id="p-room" role="tabpanel" aria-labelledby="t-room">
   <section class="room" id="room">
     <div class="room-h">
       <span class="live" id="live"><span class="dot"></span><span id="livetxt">READY</span></span>
@@ -279,8 +313,11 @@
     <div class="kpi y"><div class="n" id="k-out">0</div><div class="t">Outliers (3× usual or more)</div></div>
     <div class="kpi"><div class="n" id="k-best">–</div><div class="t">Best outlier</div></div>
     <div class="kpi"><div class="n" id="k-saved">0</div><div class="t">Saved</div></div>
-    <div class="kpi y"><div class="n" id="k-scripts">0</div><div class="t">Scripts written</div></div>
+    <div class="kpi y go" data-go="scripts" title="Open Scripts"><div class="n" id="k-scripts">0</div><div class="t">Scripts written</div></div>
   </div>
+  </div>
+
+  <div class="tp" id="p-creators" role="tabpanel" aria-labelledby="t-creators" hidden>
 
   <section>
     <div class="sec-h"><h2>Creators</h2><span class="n" id="cr-n"></span>
@@ -298,15 +335,13 @@
     <div class="note">Works for public business and creator accounts. Instagram shares nothing about personal ones. Claude scans logged out, from this chat.</div>
     <div class="msg" id="addMsg"></div>
   </form>
+  </div>
+
+  <div class="tp" id="p-videos" role="tabpanel" aria-labelledby="t-videos" hidden>
 
   <section>
     <div class="sec-h"><h2>Outlier shelf</h2><span class="n">Ranked by views ÷ what the creator usually gets with short ones</span></div>
     <div class="scroll" id="shelf"><div class="empty">Outliers land here as they're found.</div></div>
-  </section>
-
-  <section id="scripts-box" style="display:none">
-    <div class="sec-h"><h2>Scripts</h2><span class="n">Started from what worked</span></div>
-    <div class="scripts" id="scripts"></div>
   </section>
 
   <section>
@@ -319,6 +354,16 @@
     <div class="wall" id="wall"><div class="empty">Videos appear here as creators are scanned. Hover one to play it, click to open it on Instagram.</div></div>
     <button class="btn more" id="more" style="display:none">Show more</button>
   </section>
+  </div>
+
+  <div class="tp" id="p-scripts" role="tabpanel" aria-labelledby="t-scripts" hidden>
+  <section>
+    <div class="sec-h"><h2>Scripts</h2><span class="n">Started from what worked</span></div>
+    <div class="sclist" id="scripts"></div>
+  </section>
+  </div>
+  </div>
+  </div>
 </div>
 
 <div class="ov" id="ov">
@@ -627,19 +672,48 @@ function apply(s) {
   countTo('k-saved', reels.filter(isSaved).length);
   const sc = s.scripts || [];
   $('k-scripts').textContent = sc.filter(x => /written|done|scripted|posted/.test(x.status)).length + ' / ' + sc.length;
-  $('scripts-box').style.display = sc.length ? '' : 'none';
-  $('scripts').innerHTML = sc.map(x => {
-    const from = (x.refs || []).map(c => byCode[c] && byCode[c].creator).filter(Boolean);
-    const who = [...new Set(from)].map(u => '@' + u).join(', ');
+  $('tc-scripts').textContent = sc.length; $('tc-videos').textContent = reels.length; $('tc-creators').textContent = cr.length;
+  const scHTML = sc.slice().reverse().map(x => {
+    const refs = (x.refs || []).map(c => byCode[c]).filter(Boolean);
+    const who = [...new Set(refs.map(r => r.creator))].map(u => '@' + u).join(', ');
+    const th = refs.find(r => r.thumb);
     const tag = x.file ? 'a' : 'div';
     const href = x.file && (x.file.startsWith('../') ? 'doc/' + x.file.slice(3).split('/').map(encodeURIComponent).join('/') : src(x.file));
-    return `<${tag} class="sc" ${x.file ? `href="${esc(href)}" target="_blank"` : ''}><b>${esc(x.title)}${x.file ? '<i>↗</i>' : ''}</b><span>${esc(x.status === 'drafting' ? 'in the works' : x.status)}${who ? ' · from ' + esc(who) : ''}</span></${tag}>`;
-  }).join('');
+    const done = /written|done|scripted|posted/.test(x.status || '');
+    const st = x.status === 'drafting' ? 'in the works' : (x.status || '');
+    return `<${tag} class="sci" ${x.file ? `href="${esc(href)}" target="_blank"` : ''}>` +
+      `<div class="th" ${th ? `style="background-image:url('${esc(src(th.thumb))}')"` : ''}></div>` +
+      `<div class="bd"><span class="sst ${done ? 'ok' : ''}">${esc(st)}</span><b>${esc(x.title)}</b>` +
+      `<span class="meta">${who ? 'From ' + esc(who) : 'No reference video'}${refs[0] && refs[0].ratio ? ' · ' + rx(refs[0].ratio) + ' their usual' : ''}</span>` +
+      (x.file ? '<span class="op">Open script ↗</span>' : '') + `</div></${tag}>`;
+  }).join('') || '<div class="empty">No scripts yet. Open any video and press <b>Write a script</b>, then <b>Write it for me</b>.</div>';
+  if ($('scripts').innerHTML !== scHTML) $('scripts').innerHTML = scHTML;
   $('emptyStage').style.display = reels.length ? 'none' : '';
   renderCreators(); renderShelf(); renderWall(); renderTicker();
   if (mdCode) fillReel(false);
   if (!running && reels.length) { running = true; layout(); requestAnimationFrame(t => { lastT = t; frame(t); }); }
 }
+const TABS = ['room', 'creators', 'videos', 'scripts'];
+function showTab(t, focus) {
+  if (!TABS.includes(t)) t = 'room';
+  TABS.forEach(k => {
+    const on = k === t;
+    $('t-' + k).setAttribute('aria-selected', on); $('t-' + k).tabIndex = on ? 0 : -1;
+    $('p-' + k).hidden = !on;
+  });
+  if (focus) $('t-' + t).focus();
+  if (history.replaceState) history.replaceState(null, '', t === 'room' ? location.pathname : '#' + t);
+  if (t === 'room' && typeof layout === 'function' && running) layout();
+}
+document.querySelectorAll('.tab').forEach(b => {
+  b.onclick = () => showTab(b.dataset.tab);
+  b.onkeydown = e => {
+    const i = TABS.indexOf(b.dataset.tab), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); showTab(TABS[(i + d + TABS.length) % TABS.length], true); }
+  };
+});
+document.querySelectorAll('[data-go]').forEach(k => k.onclick = () => showTab(k.dataset.go));
+showTab(location.hash.slice(1));
 async function post(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return { ok: r.ok, data: await r.json().catch(() => ({})) };
