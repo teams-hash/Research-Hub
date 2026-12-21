@@ -8,7 +8,7 @@ Buttons on the page (Add and scan, Scan again, remove) write to the client's sta
 request in <root>/requests.json, which wait_request.py hands to Claude.
 Only listens on 127.0.0.1. Nothing is sent anywhere.
 """
-import argparse, json, mimetypes, os, re, shutil, sys, threading, time, urllib.parse
+import argparse, html, json, mimetypes, os, re, shutil, sys, threading, time, urllib.parse, zipfile
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +25,41 @@ def settings():
     if c.get("instagram") not in MODES:
         c["instagram"] = "logged-out"
     return c
+
+
+BRAND_EXT = (".pdf", ".docx", ".txt", ".md")
+BRAND_MAX = 30 * 1024 * 1024
+ABOUT = "About me (typed in the dashboard).md"
+
+
+def brand_dir(c):
+    # the client's brand & voice files: <client folder>/BRAND (read before every script)
+    return os.path.join(os.path.dirname(c["path"]), "BRAND")
+
+
+def docx_text(path):
+    # plain text of a .docx (stdlib only) so Claude can read it without Word
+    with zipfile.ZipFile(path) as z:
+        x = z.read("word/document.xml").decode("utf-8", "ignore")
+    x = re.sub(r"</w:p>", "\n", x)
+    x = re.sub(r"<w:tab/>", "\t", x)
+    x = re.sub(r"<[^>]+>", "", x)
+    return re.sub(r"\n{3,}", "\n\n", html.unescape(x)).strip()
+
+
+def brand_list(c):
+    d = brand_dir(c)
+    out = []
+    if os.path.isdir(d):
+        for f in sorted(os.listdir(d), key=lambda f: -os.path.getmtime(os.path.join(d, f))):
+            fp = os.path.join(d, f)
+            if os.path.isfile(fp) and f.lower().endswith(BRAND_EXT) and f != ABOUT:
+                out.append({"name": f, "size": os.path.getsize(fp), "at": int(os.path.getmtime(fp))})
+    note = ""
+    if os.path.exists(os.path.join(d, ABOUT)):
+        with open(os.path.join(d, ABOUT), encoding="utf-8") as fh:
+            note = fh.read()
+    return {"files": out, "note": note, "folder": d.replace("\\", "/")}
 
 
 def save_settings(c):
@@ -274,6 +309,33 @@ class H(BaseHTTPRequestHandler):
                     return
                 left -= len(chunk)
 
+    def brand_upload(self, slug):
+        c = clients().get(slug)
+        n = int(self.headers.get("Content-Length") or 0)
+        if not c:
+            return self.send(404, {"error": "no such client"})
+        if n <= 0 or n > BRAND_MAX:
+            self.rfile.read(n) if 0 < n <= BRAND_MAX * 2 else None
+            return self.send(400, {"error": "Files up to 30 MB."})
+        raw = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("name", [""])[0]
+        name = re.sub(r'[\\/:*?"<>|]+', "_", os.path.basename(raw)).strip(" .")[:120]
+        if not name.lower().endswith(BRAND_EXT):
+            self.rfile.read(n)
+            return self.send(400, {"error": "Use a PDF, Word (.docx), .txt or .md file."})
+        d = brand_dir(c)
+        os.makedirs(d, exist_ok=True)
+        data = self.rfile.read(n)
+        with open(os.path.join(d, name), "wb") as fh:
+            fh.write(data)
+        if name.lower().endswith(".docx"):
+            try:
+                os.makedirs(os.path.join(d, ".text"), exist_ok=True)
+                with open(os.path.join(d, ".text", name + ".txt"), "w", encoding="utf-8") as fh:
+                    fh.write(docx_text(os.path.join(d, name)))
+            except (zipfile.BadZipFile, KeyError, OSError):
+                pass
+        return self.send(200, brand_list(c))
+
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
         try:
@@ -299,6 +361,8 @@ class H(BaseHTTPRequestHandler):
                 self.send_response(302); self.send_header("Location", f"/c/{slug}/"); self.end_headers(); return
             if rest == "/":
                 return self.file(os.path.join(APP, "dashboard.html"))
+            if rest == "/api/brand":
+                return self.send(200, brand_list(c))
             if rest == "/state.json":
                 s = read_json(os.path.join(c["path"], "dashboard", "state.json"), None) or empty_state(c["name"])
                 s["client"] = {"slug": slug, "name": c["name"], "path": c["path"]}
@@ -318,6 +382,9 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlparse(self.path).path
+        m = re.match(r"^/c/([a-z0-9-]+)/api/brand-upload$", path)
+        if m:
+            return self.brand_upload(m.group(1))
         b = self.body()
         try:
             if path == "/api/clients":
@@ -334,10 +401,31 @@ class H(BaseHTTPRequestHandler):
                 save_settings(c)
                 queue("", "ig-login")
                 return self.send(200, c)
-            m = re.match(r"^/c/([a-z0-9-]+)/api/(add|remove|rescan|save|script|watch|draft)$", path)
+            m = re.match(r"^/c/([a-z0-9-]+)/api/(add|remove|rescan|save|script|watch|draft|brand-note|brand-delete)$", path)
             if not m or m.group(1) not in clients():
                 return self.send(404, {"error": "not found"})
             slug, act = m.groups()
+            if act in ("brand-note", "brand-delete"):
+                c = clients()[slug]
+                d = brand_dir(c)
+                os.makedirs(d, exist_ok=True)
+                if act == "brand-note":
+                    text = str(b.get("text", ""))[:100000]
+                    fp = os.path.join(d, ABOUT)
+                    if text.strip():
+                        with open(fp, "w", encoding="utf-8") as fh:
+                            fh.write(text)
+                    elif os.path.exists(fp):
+                        os.remove(fp)
+                else:
+                    name = os.path.basename(str(b.get("name", "")))
+                    fp = os.path.join(d, name)
+                    if name and name != ABOUT and os.path.isfile(fp):
+                        os.remove(fp)
+                        tx = os.path.join(d, ".text", name + ".txt")
+                        if os.path.exists(tx):
+                            os.remove(tx)
+                return self.send(200, brand_list(c))
             if act == "add":
                 users = parse_names(b.get("names", ""))
                 if not users:

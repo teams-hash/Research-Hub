@@ -26,6 +26,12 @@ Windows only for now.
 3. Restart the session (or run `/reload-plugins`) and say **"open the research dashboard"**.
    The first time, Claude sets up the Python tools (a few minutes) and tells you if anything is missing.
 
+## Brand & voice
+
+Each client has a **Brand & voice** tab. Drop in PDFs or Word files about the client (business, story, takes, offer,
+how they talk) or type it in the box. Claude reads all of it before writing any script, so scripts come out in that
+voice. Files are kept in the client's folder under `BRAND`.
+
 ## Browsing Instagram with your own account (optional)
 
 By default Claude browses Instagram logged out. On the dashboard's client picker, **How Claude browses Instagram**

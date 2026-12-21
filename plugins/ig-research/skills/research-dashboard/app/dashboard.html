@@ -53,6 +53,27 @@
   .sci .sst{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 7px;background:#2a2a2a;color:var(--ink)}
   .sci .sst.ok{background:var(--y);color:#111}
   .sci .op{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--y)}
+  .bv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .bv .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .bv h3{margin:0;font-size:15px;font-weight:800}
+  .bv p{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+  .drop{border:2px dashed var(--line2);border-radius:14px;padding:26px 16px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer;transition:border-color .2s,background .2s}
+  .drop b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px}
+  .drop:hover,.drop.over{border-color:var(--y);background:rgba(255,210,31,.05)}
+  .drop:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+  .bfiles{display:flex;flex-direction:column;gap:8px}
+  .bf{display:flex;align-items:center;gap:10px;background:#0d0d0d;border:1px solid var(--line2);border-radius:10px;padding:9px 11px}
+  .bf .ty{flex:none;font-size:10.5px;font-weight:800;border-radius:6px;padding:3px 6px;background:var(--y);color:#111;text-transform:uppercase}
+  .bf a{flex:1;min-width:0;text-decoration:none;font-weight:650;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bf a:hover{color:var(--y)}
+  .bf .sz{color:var(--mute);font-size:12px}
+  .bf button{background:none;border:0;color:var(--mute);font-size:18px;padding:0 4px}
+  .bf button:hover{color:var(--red)}
+  .bv textarea{width:100%;min-height:260px;resize:vertical;background:#0d0d0d;border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.55}
+  .bv textarea:focus{outline:none;border-color:var(--y)}
+  .bv .row{display:flex;align-items:center;gap:10px}
+  .bv .msg{font-size:12.5px;color:var(--y)} .bv .msg.err{color:var(--red)}
+  @media (max-width:980px){.bv{grid-template-columns:1fr}}
   @media (max-width:820px){.shell{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto}.tab{width:auto;white-space:nowrap}.tab .c{margin-left:6px}}
 
   /* ---------- screening room ---------- */
@@ -301,6 +322,7 @@
     <button class="tab" role="tab" id="t-room" data-tab="room" aria-controls="p-room"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/></svg>Screening room<span class="c" id="tc-videos">0</span></button>
     <button class="tab" role="tab" id="t-creators" data-tab="creators" aria-controls="p-creators"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M17 4a4 4 0 0 1 0 8M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>Creators<span class="c" id="tc-creators">0</span></button>
     <button class="tab" role="tab" id="t-scripts" data-tab="scripts" aria-controls="p-scripts"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Scripts<span class="c" id="tc-scripts">0</span></button>
+    <button class="tab" role="tab" id="t-brand" data-tab="brand" aria-controls="p-brand"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>Brand &amp; voice<span class="c" id="tc-brand">0</span></button>
   </nav>
   <div class="main">
   <div class="tp" id="p-room" role="tabpanel" aria-labelledby="t-room">
@@ -394,6 +416,28 @@
     <div class="sclist" id="scripts"></div>
   </section>
   </div>
+
+  <div class="tp" id="p-brand" role="tabpanel" aria-labelledby="t-brand" hidden>
+  <section>
+    <div class="sec-h"><h2>Brand &amp; voice</h2><span class="n" id="bv-for">Claude reads all of this before it writes any script</span></div>
+    <div class="bv">
+      <div class="card">
+        <h3>Documents</h3>
+        <p>Your business, your story, your takes, your offer, how you talk. Add as many as you like: PDF, Word (.docx), .txt or .md.</p>
+        <div class="drop" id="bvDrop" tabindex="0" role="button" aria-label="Add documents"><b>Drop files here or click to choose</b>PDF, .docx, .txt, .md · up to 30 MB each</div>
+        <input type="file" id="bvFile" accept=".pdf,.docx,.txt,.md" multiple hidden>
+        <div class="msg" id="bvMsg" aria-live="polite"></div>
+        <div class="bfiles" id="bvFiles"></div>
+      </div>
+      <div class="card">
+        <h3>Or write it here</h3>
+        <p>Who you are, who you help, what you believe that others don't, words you always or never say, your call to action.</p>
+        <textarea id="bvNote" placeholder="I'm … I help … My take: … I always say … I never say … My CTA is …"></textarea>
+        <div class="row"><button class="btn y" type="button" id="bvSave">Save</button><span class="msg" id="bvNoteMsg" aria-live="polite"></span></div>
+      </div>
+    </div>
+  </section>
+  </div>
   </div>
   </div>
 </div>
@@ -433,7 +477,7 @@
         <div><label for="nsOut">Outline to write into</label><select id="nsOut"><option value="empty">Empty page</option><option value="problem">A problem and its fix</option><option value="steps">Step by step</option><option value="story">A story with a lesson</option><option value="belief">A belief that's wrong</option></select></div>
       </div>
       <div class="cl">
-        <b>&#10022;</b> <b style="color:var(--ink)">Write it for me</b> has Claude watch this video and write the script on its own, from the client's notes and your Script Writing SOP. Your angle is optional. Or copy the request, paste it in any chat, and bring the answer back.<br>
+        <b>&#10022;</b> <b style="color:var(--ink)">Write it for me</b> has Claude watch this video and write the script on its own, in the voice from the <b style="color:var(--ink)">Brand &amp; voice</b> tab, with your Script Writing SOP. Your angle is optional. Or copy the request, paste it in any chat, and bring the answer back.<br>
         <button class="cp" id="nsCopy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy the request</button>
       </div>
     </div>
@@ -786,7 +830,7 @@ function apply(s) {
   if (mdCode) fillReel(false);
   if (!running && reels.length) { running = true; layout(); requestAnimationFrame(t => { lastT = t; frame(t); }); }
 }
-const TABS = ['room', 'creators', 'scripts'];
+const TABS = ['room', 'creators', 'scripts', 'brand'];
 function showTab(t, focus) {
   if (t === 'videos') t = 'room';
   if (!TABS.includes(t)) t = 'room';
@@ -808,6 +852,49 @@ document.querySelectorAll('.tab').forEach(b => {
 });
 document.querySelectorAll('[data-go]').forEach(k => k.onclick = () => showTab(k.dataset.go));
 showTab(location.hash.slice(1));
+/* ---------- brand & voice ---------- */
+function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function showBrand(d) {
+  $('tc-brand').textContent = d.files.length + (d.note.trim() ? 1 : 0);
+  $('bvFiles').innerHTML = d.files.map(f => {
+    const ext = f.name.split('.').pop();
+    const href = 'doc/BRAND/' + encodeURIComponent(f.name);
+    return `<div class="bf"><span class="ty">${esc(ext)}</span><a href="${esc(href)}" target="_blank">${esc(f.name)}</a><span class="sz">${kb(f.size)}</span><button type="button" data-n="${esc(f.name)}" aria-label="Remove ${esc(f.name)}">&times;</button></div>`;
+  }).join('') || '<div class="empty">No documents yet.</div>';
+  $('bvFiles').querySelectorAll('button[data-n]').forEach(b => b.onclick = async () => {
+    if (!confirm('Remove “' + b.dataset.n + '” from this client? Claude stops using it for scripts.')) return;
+    const { ok, data } = await post('api/brand-delete', { name: b.dataset.n });
+    if (ok) showBrand(data);
+  });
+  if (document.activeElement !== $('bvNote') && !$('bvNote').dataset.dirty) $('bvNote').value = d.note;
+}
+async function loadBrand() { try { const r = await fetch('api/brand', { cache: 'no-store' }); if (r.ok) showBrand(await r.json()); } catch (e) {} }
+async function uploadBrand(files) {
+  const msg = $('bvMsg');
+  for (const f of files) {
+    if (!/\.(pdf|docx|txt|md)$/i.test(f.name)) { msg.className = 'msg err'; msg.textContent = f.name + ': use a PDF, .docx, .txt or .md file.'; continue; }
+    if (f.size > 30 * 1048576) { msg.className = 'msg err'; msg.textContent = f.name + ' is over 30 MB.'; continue; }
+    msg.className = 'msg'; msg.textContent = 'Uploading ' + f.name + '…';
+    const r = await fetch('api/brand-upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { msg.className = 'msg err'; msg.textContent = d.error || 'Could not upload ' + f.name; continue; }
+    showBrand(d); msg.className = 'msg'; msg.textContent = 'Added ' + f.name + '. Claude will use it for every script.';
+  }
+}
+$('bvDrop').onclick = () => $('bvFile').click();
+$('bvDrop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('bvFile').click(); } };
+$('bvFile').onchange = e => { uploadBrand([...e.target.files]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(t => $('bvDrop').addEventListener(t, e => { e.preventDefault(); $('bvDrop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('bvDrop').addEventListener(t, e => { e.preventDefault(); $('bvDrop').classList.remove('over'); }));
+$('bvDrop').addEventListener('drop', e => uploadBrand([...e.dataTransfer.files]));
+$('bvNote').oninput = () => { $('bvNote').dataset.dirty = '1'; $('bvNoteMsg').textContent = ''; };
+$('bvSave').onclick = async () => {
+  const { ok, data } = await post('api/brand-note', { text: $('bvNote').value });
+  if (!ok) { $('bvNoteMsg').className = 'msg err'; $('bvNoteMsg').textContent = data.error || 'Could not save.'; return; }
+  delete $('bvNote').dataset.dirty; showBrand(data);
+  $('bvNoteMsg').className = 'msg'; $('bvNoteMsg').textContent = 'Saved. Claude will use it for every script.';
+};
+loadBrand();
 async function post(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return { ok: r.ok, data: await r.json().catch(() => ({})) };
