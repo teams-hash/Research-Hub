@@ -1,0 +1,12 @@
+{
+  "name": "research-hub",
+  "description": "Instagram research tools for the team",
+  "owner": { "name": "Research Hub" },
+  "plugins": [
+    {
+      "name": "ig-research",
+      "source": "./plugins/ig-research",
+      "description": "Research dashboard (Screening room) plus the logged-out Instagram viral researcher: scan creators, find outliers, watch reels, write scripts."
+    }
+  ]
+}
