@@ -68,6 +68,14 @@ def save(s):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=1)
     os.replace(tmp, STATE)
+    # a client that came from the team's Research Hub site: send the change there too
+    if os.path.exists(os.path.join(HERE, "site_link.json")):
+        try:
+            import hub as _site_link  # tools/hub.py, copied next to this file
+        except Exception:
+            return
+        if hasattr(_site_link, "push_quietly"):
+            _site_link.push_quietly(HERE)
 
 
 def log(s, msg, kind="info"):

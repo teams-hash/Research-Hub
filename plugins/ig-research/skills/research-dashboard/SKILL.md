@@ -1,6 +1,6 @@
 ---
 name: research-dashboard
-description: Open the Research dashboard (the dark "Screening room" for Instagram creator research) in Claude's browser pane, with one dashboard per client, and run the scans its buttons ask for. Use when the user says "research dashboard", "open the dashboard", "screening room", "/research-dashboard", "research creators for <client>", "open <client>'s research", or clicks Add and scan / Scan again on the dashboard. Research itself follows the instagram-viral-researcher skill (logged out by default, read only).
+description: Open the Research dashboard (the dark "Screening room" for Instagram creator research) in Claude's browser pane, with one dashboard per client, and run the scans its buttons ask for, also for the team's Research Hub website when this computer is connected to it. Use when the user says "research dashboard", "open the dashboard", "screening room", "/research-dashboard", "research creators for <client>", "open <client>'s research", "listen to the site", "connect to Research Hub", or clicks Add and scan / Scan again on the dashboard. Research itself follows the instagram-viral-researcher skill (logged out by default, read only).
 ---
 
 # Research dashboard
@@ -37,6 +37,8 @@ PY="$HOME/.claude/ig-research/.venv/Scripts/python.exe"
 4. Start listening for button presses: run `"$PY" "$SK/wait_request.py" wait` with Bash **run_in_background**.
    It exits when the user presses Add and scan or Scan again; you are re-invoked with its output.
 5. Tell the user in one or two lines: it's open, pick or make a client, add @names and press Add and scan.
+   If `"$PY" "$SK/tools/hub.py" status` says connected, add that the same listener also answers the team's
+   Research Hub site (see "Team site" below), so teammates' button presses land here too.
 
 ## 2. When a request arrives
 
@@ -110,12 +112,35 @@ keep the dashboard current:
 - scripts: `dash.py script "<title>" --refs code1,code2 --status drafting|written --file "<relative to ig-research>"`
   then `dash.py reel <code> --status scripted` for each reference.
 
+### A download request (`"kind": "download"`, from the team site)
+
+Someone pressed **Download** on the site. Run `"$PY" "$D/hub.py" fetch-video <code>` (logged out yt-dlp, no
+cookies; stores the video on the site and fills in its Download button), then `wait_request.py done <ids>` and listen
+again. If Instagram withholds it, `dash.py reel <code> --note "Instagram didn't hand this one over logged out"`, clear
+`dl_req` (`dash.py` update under the lock) and say so.
+
 ### A sign-in request (`"kind": "ig-login"`)
 
 Sent by **Sign in to Instagram** on the client picker (it also switches the mode to `signed-in`). There is no client.
 Follow instagram-viral-researcher "Signed-in mode" → Signing in: open the login page in the `instagram-signed-in`
 browser, ask the person to sign in themselves in that window, wait for them to say done, check `logged_out: false`,
 then `wait_request.py done <id>` and listen again. Never type into the form.
+
+## Team site (Research Hub)
+
+The team can share one online dashboard (the Research Hub site). A computer is connected when
+`~/.claude/ig-research/site.json` exists ({"url", "key"}). The person makes it themselves with the command from the
+site's **Team › Connect Claude Code** (never type or ask for the key in chat; never print site.json).
+- `wait_request.py wait` then takes the site's jobs too. A site job's line has `"from": "site"` and a `path` to the
+  client's local folder, which it has already brought up to date from the site (state, Brand & voice files with
+  `BRAND/.text` copies of Word files, notes, scripts, drafts). Do the work exactly as above.
+- Every `dash.py` write in that folder (also `wall_fetch.py`, `analyze_queue.py`) is sent to the site by itself:
+  changed creators and videos, covers, captions, transcripts, script files under `SCRIPTS/`. Preview clips stay on
+  this computer; the site plays Instagram's own player. `"$PY" "$D/hub.py" push` resends if a write said "not sent".
+- Ids from the site are not numbers: pass them all to `wait_request.py done <id> <id> ...` as usual.
+- Copy an existing local client up once (only when the user asks): `"$PY" "$D/hub.py" import "<ig-research folder>" --name "<Client>"`
+  (covers, captions, transcripts, scripts, drafts, notes and brand files; not the preview clips).
+- `hub.py status` shows whether this computer is connected. A 401 means the key was removed on the site.
 
 ## Rules
 
